@@ -363,16 +363,65 @@ npm run lint
 
 ## Testing
 
-### Run Unit Tests
+### Unit Tests
+
+The project includes a comprehensive test suite using Jest.
+
+**Run all tests**:
 
 ```bash
 npm test
 ```
 
-### Test Coverage
+**Run tests in watch mode** (for development):
+
+```bash
+npm run test:watch
+```
+
+**Run tests with coverage report**:
 
 ```bash
 npm run test:coverage
+```
+
+#### Test Coverage
+
+The test suite includes **20 tests** across 3 test files:
+
+1. **Token Generator Tests** (`lib/utils/__tests__/token-generator.test.ts`)
+
+   - Generates non-empty strings
+   - Generates unique tokens
+   - Uses UUID v4 format
+   - Generates multiple unique tokens
+
+2. **Validation Schema Tests** (`lib/validation/__tests__/schemas.test.ts`)
+
+   - Validates createTokenSchema with valid data
+   - Rejects empty userId
+   - Rejects empty scopes array
+   - Rejects non-positive expiresInMinutes
+   - Rejects non-integer expiresInMinutes
+   - Trims userId whitespace
+   - Validates getTokensQuerySchema
+   - Rejects empty userId in query parameters
+   - Trims query userId whitespace
+
+3. **API Route Tests** (`app/api/tokens/__tests__/route.test.ts`)
+   - POST endpoint creates token with valid data
+   - POST rejects empty userId
+   - POST rejects empty scopes
+   - POST rejects invalid expiresInMinutes
+   - GET returns tokens for valid userId
+   - GET rejects missing userId
+   - GET rejects empty userId
+
+**Test Results**:
+
+```
+Test Suites: 3 passed, 3 total
+Tests:       20 passed, 20 total
 ```
 
 ### Manual API Testing
@@ -392,6 +441,8 @@ curl -X POST http://localhost:3000/api/tokens \
 # Get tokens
 curl "http://localhost:3000/api/tokens?userId=123"
 ```
+
+**Note**: The unit tests use mocked Prisma client and don't require a database connection. For integration tests that test the full database flow, you would need to set up a test database.
 
 ## License
 
