@@ -19,9 +19,16 @@ This service provides a typed API for managing access tokens for users. It allow
 
 Before you begin, ensure you have the following installed:
 
+**For Local Development:**
+
 - **Node.js** (v18 or higher)
 - **npm** or **yarn** or **pnpm**
 - **PostgreSQL** (v12 or higher) - running locally or accessible remotely
+
+**For Docker (Recommended):**
+
+- **Docker** (v20 or higher)
+- **Docker Compose** (v2 or higher)
 
 ## Installation
 
@@ -47,6 +54,8 @@ Before you begin, ensure you have the following installed:
 
 ## Database Setup
 
+### Option 1: Local PostgreSQL
+
 1. **Create a PostgreSQL database**:
 
    ```bash
@@ -70,9 +79,59 @@ Before you begin, ensure you have the following installed:
    - `createdAt` (DateTime)
    - `expiresAt` (DateTime, indexed)
 
+### Option 2: Docker (Recommended)
+
+The project includes Docker Compose configuration for easy setup with PostgreSQL.
+
+1. **Start the services**:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   This will:
+
+   - Build the Next.js application
+   - Start PostgreSQL database (on host port 5433)
+   - Start the application (on host port 3000)
+
+2. **Set up the database schema** (first time only):
+
+   ```bash
+   docker compose exec app npx prisma db push
+   ```
+
+3. **Access the application**:
+
+   - Web UI: http://localhost:3000
+   - API: http://localhost:3000/api/tokens
+   - Database: localhost:5433 (if you need external access)
+
+**Note**: The PostgreSQL container uses port 5433 on the host to avoid conflicts with existing PostgreSQL instances. The app connects internally using Docker's network.
+
+**Docker Commands**:
+
+```bash
+# Start services in background
+docker compose up -d
+
+# View logs
+docker compose logs app
+docker compose logs postgres
+
+# Stop services
+docker compose down
+
+# Stop and remove volumes (clean slate)
+docker compose down -v
+
+# Rebuild after code changes
+docker compose up --build
+```
+
 ## Running the Project
 
-### Development Mode
+### Development Mode (Local)
 
 ```bash
 npm run dev
@@ -80,12 +139,43 @@ npm run dev
 
 The API will be available at `http://localhost:3000`
 
-### Production Build
+### Production Build (Local)
 
 ```bash
 npm run build
 npm start
 ```
+
+### Docker (Recommended for Production-like Environment)
+
+1. **Build and start containers**:
+
+   ```bash
+   docker compose up --build
+   ```
+
+2. **Access the application**:
+
+   - Web UI: http://localhost:3000
+   - API endpoints: http://localhost:3000/api/tokens
+
+3. **Run database migrations** (first time only):
+
+   ```bash
+   docker compose exec app npx prisma db push
+   ```
+
+4. **View logs**:
+
+   ```bash
+   docker compose logs -f app
+   ```
+
+5. **Stop containers**:
+
+   ```bash
+   docker compose down
+   ```
 
 ## API Documentation
 
@@ -184,7 +274,18 @@ curl "http://localhost:3000/api/tokens?userId=123"
 | -------------- | ---------------------------- | -------------------------------------------------- |
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:password@localhost:5432/dbname` |
 
+### Local Development
+
 Create a `.env.local` file in the root directory with your database configuration. See `.env.example` for a template.
+
+### Docker
+
+When using Docker Compose, the `DATABASE_URL` is automatically set in the `docker-compose.yml` file. The app connects to the PostgreSQL container using Docker's internal network.
+
+**Docker Environment Variables** (set in `docker-compose.yml`):
+
+- `DATABASE_URL`: `postgresql://postgres:postgres@postgres:5432/access_tokens`
+- `NODE_ENV`: `production`
 
 ## Project Structure
 
@@ -262,7 +363,35 @@ npm run lint
 
 ## Testing
 
+### Run Unit Tests
+
+```bash
+npm test
+```
+
+### Test Coverage
+
+```bash
+npm run test:coverage
+```
+
+### Manual API Testing
+
 The API can be tested using curl, Postman, or any HTTP client. See the "Example Usage" section above for curl examples.
+
+**Testing with Docker**:
+
+If running in Docker, use `localhost:3000` for API requests:
+
+```bash
+# Create a token
+curl -X POST http://localhost:3000/api/tokens \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"123","scopes":["read","write"],"expiresInMinutes":60}'
+
+# Get tokens
+curl "http://localhost:3000/api/tokens?userId=123"
+```
 
 ## License
 
